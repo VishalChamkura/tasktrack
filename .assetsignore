@@ -1,0 +1,9 @@
+.git
+.wrangler
+node_modules
+wrangler.jsonc
+.assetsignore
+db
+docs
+telegram
+README.md
