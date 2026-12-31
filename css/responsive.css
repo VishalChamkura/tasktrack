@@ -1,0 +1,24 @@
+@media (max-width: 900px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; flex: none; padding: 16px; border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .brand { margin: 0 4px 14px; }
+  .navigation { display: flex; overflow-x: auto; gap: 6px; }
+  .navigation__link { width: auto; white-space: nowrap; }
+  .sidebar__note { display: none; }
+  .main-content { padding: 22px 16px 40px; }
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .topbar { align-items: flex-start; }
+}
+@media (max-width: 480px) {
+  .topbar { flex-direction: column; }
+  .topbar__actions { width: 100%; justify-content: space-between; }
+  .summary-grid { gap: 9px; }
+  .panel { padding: var(--space-4); }
+  .stat-card__value { font-size: 23px; }
+  .timer-panel__clock { font-size: 38px; }
+  .task-card { flex-direction: column; }
+  .task-card__side { justify-items: start; }
+  .toolbar > * { flex: 1 1 100%; }
+  .report-grid, .detail-grid { grid-template-columns: 1fr; }
+}

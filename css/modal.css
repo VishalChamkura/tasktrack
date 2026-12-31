@@ -1,0 +1,11 @@
+.task-dialog { width: min(560px, calc(100% - 30px)); padding: 0; color: var(--color-text); background: var(--color-panel); border: 1px solid var(--color-border); border-radius: var(--radius-large); box-shadow: var(--shadow-panel); }
+.task-dialog::backdrop { background: rgba(8, 12, 24, .55); }
+.task-form { padding: var(--space-6); }
+.form-field { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.form-field span { font-size: 14px; font-weight: 700; }
+.form-field input, .form-field textarea, .form-field select { width: 100%; padding: 10px 12px; color: var(--color-text); background: var(--color-panel); border: 1px solid var(--color-border); border-radius: 8px; }
+.form-field textarea { resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-3); }
+.form-error { color: var(--color-danger); font-size: 14px; font-weight: 600; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: var(--space-5); flex-wrap: wrap; }
+@media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }

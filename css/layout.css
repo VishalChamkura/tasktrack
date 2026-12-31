@@ -1,0 +1,21 @@
+body { background: var(--color-background); color: var(--color-text); transition: background .2s, color .2s; }
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 240px; flex: 0 0 240px; padding: 26px 18px; background: var(--color-panel); border-right: 1px solid var(--color-border); display: flex; flex-direction: column; }
+.brand { margin: 0 12px 32px; font-size: 23px; font-weight: 800; letter-spacing: -.02em; }
+.brand span { color: var(--color-primary); }
+.navigation { display: grid; gap: 2px; }
+.navigation__link { display: block; width: 100%; text-align: left; padding: 12px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--color-muted); }
+.navigation__link:hover, .navigation__link--active { color: var(--color-primary); background: var(--color-primary-light); font-weight: 700; }
+.sidebar__note { margin-top: auto; padding: 12px; color: var(--color-muted); font-size: 12px; line-height: 1.5; border: 1px dashed var(--color-border); border-radius: var(--radius-medium); }
+.main-content { width: 100%; max-width: 1500px; margin: 0 auto; padding: 30px 4.5% 48px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-5); margin-bottom: var(--space-6); }
+.topbar h1 { margin-bottom: 6px; font-size: 29px; letter-spacing: -.02em; }
+.topbar__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: var(--space-5); margin-top: var(--space-5); align-items: start; }
+.dashboard-sidebar { display: grid; align-content: start; gap: var(--space-5); }
+.panel { padding: var(--space-5); background: var(--color-panel); border: 1px solid var(--color-border); border-radius: var(--radius-large); box-shadow: var(--shadow-panel); }
+.section-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.section-header h2 { margin: 0; font-size: 18px; }
+.toolbar { display: flex; gap: var(--space-3); margin-top: var(--space-5); padding: var(--space-3); flex-wrap: wrap; }
+.toolbar__search { flex: 1 1 220px; padding: 10px 13px; color: var(--color-text); background: var(--color-background); border: 1px solid var(--color-border); border-radius: 9px; }

@@ -1,0 +1,14 @@
+.auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.auth-card { width: min(430px, 100%); padding: 32px; }
+.auth-card .brand { margin: 0 0 18px; }
+.auth-card h1 { margin-bottom: 8px; font-size: 24px; }
+.auth-card .muted-text { margin-bottom: 22px; line-height: 1.55; }
+.auth-notice { color: var(--color-success); font-size: 14px; font-weight: 600; }
+.user-chip { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 7px 11px; border: 1px solid var(--color-border); border-radius: 999px;
+  color: var(--color-muted); font-size: 13px; font-weight: 600; }
+.sync-banner { margin-bottom: var(--space-5); padding: 12px 16px; border-radius: var(--radius-medium);
+  border: 1px dashed var(--color-warning); background: var(--color-warning-light);
+  color: var(--color-text); font-size: 14px; line-height: 1.55; }
+.sync-banner--error { border-color: var(--color-danger); background: var(--color-danger-light); }
+.sidebar__actions { display: grid; gap: 8px; margin-top: var(--space-5); }
