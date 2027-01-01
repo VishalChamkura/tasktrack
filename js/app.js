@@ -150,7 +150,10 @@ function showLogin() {
   const screen = $("#authScreen");
   screen.hidden = false;
   renderAuthScreen(screen, {
-    onSignIn: async (email, password) => { await authService.signIn(email, password); },
+    onSignIn: async (email, password) => {
+      const data = await authService.signIn(email, password);
+      if (!data.session) throw new Error("Login did not create a session. Confirm your email, or turn off email confirmation in Supabase.");
+    },
     onSignUp: async (email, password, showNotice) => {
       const data = await authService.signUp(email, password);
       if (!data.session) showNotice("Account created. Check your email to confirm, then log in. (Or turn off email confirmation in Supabase → Authentication → Providers → Email.)");
@@ -211,10 +214,25 @@ async function init() {
   );
   wireUi();
   if (!isCloudConfigured()) { await enterApp(null); return; }  // demo mode
+  // Show login immediately: never leave a blank page while the
+  // Supabase library/session loads over the network.
+  showLogin();
+  // Defer out of Supabase's auth callback: querying Supabase inside
+  // onAuthStateChange can deadlock the session lock (login appears
+  // to do nothing). setTimeout lets the auth event finish first.
   authService.onChange((user) => {
-  setTimeout(() => { user ? enterApp(user) : showLogin(); }, 0);
+    setTimeout(() => { user ? enterApp(user) : showLogin(); }, 0);
   });
-  await authService.init();
+  try {
+    await authService.init();
+  } catch (error) {
+    showLogin();
+    const errorBox = document.querySelector("#authError");
+    if (errorBox) {
+      errorBox.textContent = `Could not reach the login service: ${error.message}. Check your internet and refresh.`;
+      errorBox.hidden = false;
+    }
+  }
 }
 
 init();
