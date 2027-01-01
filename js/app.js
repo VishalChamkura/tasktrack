@@ -10,6 +10,8 @@ import { renderSummary, renderReport, summarize } from "./components/dashboard.j
 import { renderTaskList } from "./components/taskList.js";
 import { renderTimerPanel } from "./components/timerPanel.js";
 import { renderAuthScreen, renderUserChip } from "./components/authPanel.js";
+import { renderDailyPlan, planFor, computeDayScore, taskState } from "./components/dailyPlan.js";
+import { todayKey } from "./utils/formatters.js";
 import {
   openTaskForm, closeTaskForm, readTaskForm, showTaskFormError,
   openTaskDetails, closeTaskDetails,
@@ -17,10 +19,11 @@ import {
 
 const viewState = { view: "dashboard", search: "", status: "all", priority: "all" };
 const VIEW_TITLES = {
-  dashboard: "Today's tasks", tasks: "My tasks",
+  dashboard: "Today's tasks", today: "Daily Focus", tasks: "My tasks",
   completed: "Completed tasks", reports: "Time reports",
 };
 let currentUser = null;
+let dailyPlans = {};
 
 function visibleTasks(tasks) {
   let list = tasks;
@@ -39,12 +42,85 @@ function visibleTasks(tasks) {
     (b.createdAt - a.createdAt));
 }
 
+function saveDailyPlans() {
+  storageService.saveSettings(currentUser, { dailyPlans })
+    .catch((error) => showBanner(`Daily plan sync problem: ${error.message}`, true));
+}
+function updateTodayPlan(mutator) {
+  const key = todayKey();
+  const plan = planFor(dailyPlans, key);
+  mutator(plan);
+  dailyPlans = { ...dailyPlans, [key]: plan };
+  saveDailyPlans();
+  render();
+}
+const dailyCallbacks = {
+  onFocus: (focus) => updateTodayPlan((plan) => { plan.focus = focus; }),
+  onReflection: (reflection) => updateTodayPlan((plan) => { plan.reflection = reflection; }),
+  onAdd: (id) => updateTodayPlan((plan) => { if (!plan.taskIds.includes(id)) plan.taskIds.push(id); }),
+  onRemove: (id) => updateTodayPlan((plan) => {
+    plan.taskIds = plan.taskIds.filter((x) => x !== id);
+    plan.top3Ids = plan.top3Ids.filter((x) => x !== id);
+  }),
+  onToggleTop: (id) => {
+    const plan = planFor(dailyPlans, todayKey());
+    if (!plan.top3Ids.includes(id) && plan.top3Ids.length >= 3) {
+      showBanner("Top 3 is full — unstar one first. Focus means choosing.", true);
+      return;
+    }
+    updateTodayPlan((p) => {
+      p.top3Ids = p.top3Ids.includes(id) ? p.top3Ids.filter((x) => x !== id) : [...p.top3Ids, id];
+    });
+  },
+  onQuickAdd: (rawTitle) => {
+    const match = rawTitle.match(/^(.*?)\s+(\d+)\s*m(?:in)?$/i);
+    const title = match ? match[1].trim() : rawTitle;
+    const estimatedMinutes = match ? Number(match[2]) : 30;
+    const task = taskStore.add({ title, estimatedMinutes, dueDate: todayKey(), priority: "medium" });
+    updateTodayPlan((plan) => { plan.taskIds.push(task.id); });
+  },
+  onReview: () => {
+    updateTodayPlan((plan) => { plan.reviewedAt = Date.now(); });
+    const plan = planFor(dailyPlans, todayKey());
+    const score = computeDayScore(plan, new Map(taskStore.getAll().map((t) => [t.id, t])));
+    showBanner(`🌙 Evening review saved — day score ${score.percent}% (${score.done}/${score.total} done).`);
+  },
+  onCarry: () => {
+    const today = todayKey();
+    const tomorrowDate = new Date(`${today}T12:00:00`);
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const tomorrow = tomorrowDate.toISOString().slice(0, 10);
+    const plan = planFor(dailyPlans, today);
+    const unfinished = plan.taskIds.filter((id) => taskState(taskStore.getById(id)) !== "done");
+    if (!unfinished.length) return;
+    const tomorrowPlan = planFor(dailyPlans, tomorrow);
+    for (const id of unfinished) {
+      if (!tomorrowPlan.taskIds.includes(id)) tomorrowPlan.taskIds.push(id);
+      const task = taskStore.getById(id);
+      if (task) {
+        task.metadata = { ...(task.metadata || {}), carryCount: (task.metadata?.carryCount || 0) + 1 };
+        task.dueDate = tomorrow;
+        taskStore.persist(task);
+      }
+    }
+    dailyPlans = { ...dailyPlans, [tomorrow]: tomorrowPlan };
+    saveDailyPlans();
+    showBanner(`↪ ${unfinished.length} unfinished task(s) carried to tomorrow. Tomorrow-you has a head start.`);
+    render();
+  },
+};
+
 function render(tasks = taskStore.getAll()) {
   $("#greeting").textContent = greeting();
   $("#todayLine").textContent = new Date().toLocaleDateString(undefined, {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   }) + " · here is your productivity overview.";
   renderSummary($("#summarySection"), tasks);
+  const dailyPanel = $("#dailyPanel");
+  dailyPanel.hidden = viewState.view !== "today";
+  if (viewState.view === "today") {
+    renderDailyPlan(dailyPanel, { tasks, dailyPlans, callbacks: dailyCallbacks });
+  }
   $("#listTitle").textContent = VIEW_TITLES[viewState.view];
   const isReports = viewState.view === "reports";
   $("#taskList").hidden = isReports;
@@ -136,6 +212,7 @@ async function enterApp(user) {
     "Demo mode — no login, data stays in this browser. Follow docs/DEPLOY-FREE.md to enable free cloud sync.");
   try {
     const settings = await storageService.loadSettings(user);
+    dailyPlans = settings.dailyPlans || {};
     if (settings.theme) applyTheme(settings.theme, { save: false });
     await taskStore.load(user);
   } catch (error) {
