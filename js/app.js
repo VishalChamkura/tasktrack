@@ -211,7 +211,9 @@ async function init() {
   );
   wireUi();
   if (!isCloudConfigured()) { await enterApp(null); return; }  // demo mode
-  authService.onChange((user) => { user ? enterApp(user) : showLogin(); });
+  authService.onChange((user) => {
+  setTimeout(() => { user ? enterApp(user) : showLogin(); }, 0);
+  });
   await authService.init();
 }
 
