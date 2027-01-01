@@ -86,11 +86,17 @@ class LocalProvider {
   async saveTask(_user, _task, allTasks) { return this.saveAll(allTasks); }
   async deleteTask(_user, _id, allTasks) { return this.saveAll(allTasks); }
   async loadSettings() {
-    try { return { theme: localStorage.getItem(CONFIG.themeStorageKey) || "system" }; }
-    catch { return { theme: "system" }; }
+    try {
+      const saved = JSON.parse(localStorage.getItem("tasktrack_settings_v2") || "{}");
+      return { theme: localStorage.getItem(CONFIG.themeStorageKey) || "system", ...saved };
+    } catch { return { theme: "system" }; }
   }
   async saveSettings(_user, settings) {
-    try { if (settings.theme) localStorage.setItem(CONFIG.themeStorageKey, settings.theme); } catch { /* ignore */ }
+    try {
+      const current = await this.loadSettings();
+      localStorage.setItem("tasktrack_settings_v2", JSON.stringify({ ...current, ...settings }));
+      if (settings.theme) localStorage.setItem(CONFIG.themeStorageKey, settings.theme);
+    } catch { /* ignore */ }
   }
 }
 
@@ -147,8 +153,10 @@ class SupabaseProvider {
 
   async saveSettings(user, settings) {
     const supabase = await getSupabase();
+    // Merge so saving theme never wipes dailyPlans (and vice versa).
+    const current = await this.loadSettings(user);
     const { error } = await supabase.from("user_settings")
-      .upsert({ user_id: user.id, settings });
+      .upsert({ user_id: user.id, settings: { ...current, ...settings } });
     if (error) throw error;
   }
 }
