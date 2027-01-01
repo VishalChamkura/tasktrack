@@ -11,11 +11,21 @@ const CDN_URLS = [
 
 let clientPromise = null;
 
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(
+      () => reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s. Check your internet connection.`)),
+      ms,
+    )),
+  ]);
+}
+
 async function loadCreateClient() {
   let lastError = null;
   for (const url of CDN_URLS) {
     try {
-      const { createClient } = await import(url);
+      const { createClient } = await withTimeout(import(url), 10000, "Loading login library");
       return createClient;
     } catch (error) {
       lastError = error;

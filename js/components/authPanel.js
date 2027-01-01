@@ -38,15 +38,20 @@ export function renderAuthScreen(element, { onSignIn, onSignUp }) {
     const notice = element.querySelector("#authNotice");
     notice.textContent = message; notice.hidden = false;
   };
-  const guard = async (action) => {
+  const guard = async (action, button) => {
     const { email, password } = read();
     if (!email || password.length < 6) { showError("Enter your email and a password of at least 6 characters."); return; }
     element.querySelector("#authError").hidden = true;
+    const originalText = button.textContent;
+    button.disabled = true; button.textContent = "Please wait…";
     try { await action(email, password, showNotice); }
     catch (error) { showError(error.message || "Something went wrong. Try again."); }
+    finally { button.disabled = false; button.textContent = originalText; }
   };
-  element.querySelector("#authForm").addEventListener("submit", (e) => { e.preventDefault(); guard(onSignIn); });
-  element.querySelector("#signUpButton").addEventListener("click", () => guard(onSignUp));
+  element.querySelector("#authForm").addEventListener("submit", (e) => {
+    e.preventDefault(); guard(onSignIn, element.querySelector("#signInButton"));
+  });
+  element.querySelector("#signUpButton").addEventListener("click", (e) => guard(onSignUp, e.currentTarget));
 }
 
 export function renderUserChip(element, user, { onSignOut }) {

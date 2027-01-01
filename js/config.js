@@ -38,3 +38,4 @@ export const CONFIG = {
 
 export const isCloudConfigured = () =>
   Boolean(CONFIG.supabase.url && CONFIG.supabase.anonKey);
+
